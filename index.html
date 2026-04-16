@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>謎解き ヒント＆答え</title>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Zen Maru Gothic', 'Hiragino Kaku Gothic ProN', sans-serif;
+      background: #e4f4fb;
+      color: #1e2a4a;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #5090b8;
+      color: white;
+      text-align: center;
+      padding: 24px 16px 20px;
+      border-bottom: 3px solid #8ab4d0;
+    }
+    header h1 { font-size: 1.4rem; letter-spacing: 0.1em; margin-bottom: 6px; }
+    header p  { font-size: 0.82rem; opacity: 0.85; }
+
+    main {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 24px 16px 60px;
+    }
+
+    /* ===== セクション表示切り替え ===== */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ===== トップ：紙選択 ===== */
+    .top-lead {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #2d5070;
+      margin-bottom: 24px;
+      line-height: 1.7;
+    }
+
+    .paper-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .paper-btn {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 20px;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: white;
+      text-align: left;
+      transition: opacity 0.2s, transform 0.1s;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+    }
+    .paper-btn:active { transform: scale(0.98); }
+    .paper-btn.blue  { background: #4a90c4; }
+    .paper-btn.red   { background: #c45a6a; }
+    .paper-btn.final { background: #7a70b8; }
+
+    .paper-btn .icon { font-size: 1.8rem; }
+    .paper-btn .label { line-height: 1.4; }
+    .paper-btn .label small {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 400;
+      opacity: 0.88;
+      margin-top: 2px;
+    }
+    .paper-btn .arrow {
+      margin-left: auto;
+      font-size: 1.1rem;
+      opacity: 0.8;
+    }
+
+    /* ===== ヒントページ ===== */
+    .page-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .back-btn {
+      background: none;
+      border: 2px solid #7ab0d0;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      color: #2d5070;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .back-btn:hover { background: #ddf0fa; }
+
+    .page-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #1e2a4a;
+    }
+    .page-title .dot {
+      display: inline-block;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    /* 注意書き */
+    .caution {
+      background: #ddf0fa;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 20px;
+      font-size: 0.8rem;
+      color: #2d5070;
+      line-height: 1.6;
+    }
+    .caution strong { color: #1e2a4a; }
+
+    /* 問題カード */
+    .puzzle-card {
+      background: white;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(45,80,112,0.10);
+      overflow: hidden;
+    }
+    .puzzle-header {
+      padding: 15px 16px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #d0e8f4;
+    }
+    .puzzle-header:hover { background: #eef7fc; }
+
+    .puzzle-number {
+      font-size: 0.72rem;
+      color: #5090b8;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 3px;
+    }
+    .puzzle-title { font-size: 0.98rem; font-weight: 700; color: #1e2a4a; }
+
+    .toggle-icon {
+      font-size: 1.1rem;
+      color: #5090b8;
+      transition: transform 0.3s;
+      flex-shrink: 0;
+      margin-left: 8px;
+    }
+    .puzzle-card.open .toggle-icon { transform: rotate(180deg); }
+
+    .hint-area { display: none; padding: 14px 16px; }
+    .puzzle-card.open .hint-area { display: block; }
+
+    .hint-btn {
+      display: block;
+      width: 100%;
+      padding: 11px 14px;
+      margin-bottom: 8px;
+      border: 2px solid #7ab0d0;
+      border-radius: 8px;
+      background: white;
+      color: #2d5070;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.2s;
+    }
+    .hint-btn:hover { background: #eef7fc; }
+    .hint-btn.answer-btn { border-color: #9090c8; color: #4040a0; }
+    .hint-btn.answer-btn:hover { background: #f0f0fc; }
+
+    .hint-content {
+      display: none;
+      background: #eef7fc;
+      border-left: 3px solid #7ab0d0;
+      border-radius: 0 8px 8px 0;
+      padding: 11px 13px;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      line-height: 1.75;
+      color: #1e2a4a;
+    }
+    .hint-content.answer-content { border-left-color: #9090c8; background: #f0f0fc; }
+    .hint-content.visible { display: block; }
+
+    /* 答えの前に表示する注意メッセージ */
+    .answer-warning {
+      font-size: 0.85rem;
+      line-height: 1.7;
+      color: #905050;
+      background: #fff4f0;
+      border-left: 3px solid #e09080;
+      border-radius: 0 6px 6px 0;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    /* 2段階ヒント用ネストボタン */
+    .hint-btn-nested {
+      margin-top: 4px;
+      border-color: #a0c8e0;
+      color: #2d6080;
+      background: #f4fbff;
+      font-size: 0.85rem;
+    }
+    .hint-btn-nested:hover { background: #e4f4fb; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>謎解き ヒント＆答え</h1>
+  <p>困ったときだけ見てね</p>
+</header>
+
+<main>
+
+  <!-- ===== トップ画面 ===== -->
+  <div id="top" class="section active">
+    <p class="top-lead">ヒントを見たい問題を選んでください</p>
+    <div class="paper-buttons">
+      <button class="paper-btn blue" onclick="showPage('blue')">
+        <span class="icon">📘</span>
+        <span class="label">青い紙の謎のヒント<small>Q1〜5</small></span>
+        <span class="arrow">›</span>
+      </button>
+      <button class="paper-btn red" onclick="showPage('red')">
+        <span class="icon">📕</span>
+        <span class="label">赤い紙の謎のヒント<small>Q1〜5</small></span>
+        <span class="arrow">›</span>
+      </button>
+      <button class="paper-btn final" onclick="showPage('final')">
+        <span class="icon">⭐</span>
+        <span class="label">最終問題のヒント<small></small></span>
+        <span class="arrow">›</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== 青い紙 ===== -->
+  <div id="blue" class="section">
+    <div class="page-header">
+      <button class="back-btn" onclick="showPage('top')">← 戻る</button>
+      <div class="page-title">
+        <span class="dot" style="background:#4a90c4;"></span>青い紙（Q1〜5）
+      </div>
+    </div>
+    <div class="caution">
+      <strong>&#x26A0; ネタバレ注意</strong><br>
+      ヒントは少しずつ開いてみてください。答えを見る前に、もう一度考えてみよう！
+    </div>
+    <div id="blue-puzzles"></div>
+  </div>
+
+  <!-- ===== 赤い紙 ===== -->
+  <div id="red" class="section">
+    <div class="page-header">
+      <button class="back-btn" onclick="showPage('top')">← 戻る</button>
+      <div class="page-title">
+        <span class="dot" style="background:#c45a6a;"></span>赤い紙（Q1〜5）
+      </div>
+    </div>
+    <div class="caution">
+      <strong>&#x26A0; ネタバレ注意</strong><br>
+      ヒントは少しずつ開いてみてください。答えを見る前に、もう一度考えてみよう！
+    </div>
+    <div id="red-puzzles"></div>
+  </div>
+
+  <!-- ===== 最終問題 ===== -->
+  <div id="final" class="section">
+    <div class="page-header">
+      <button class="back-btn" onclick="showPage('top')">← 戻る</button>
+      <div class="page-title">
+        <span class="dot" style="background:#7a70b8;"></span>最終問題
+      </div>
+    </div>
+    <div class="caution">
+      <strong>&#x26A0; ネタバレ注意</strong><br>
+      ヒントは少しずつ開いてみてください。答えを見る前に、もう一度考えてみよう！
+    </div>
+    <div id="final-puzzles"></div>
+  </div>
+
+</main>
+
+<script>
+// =============================================
+// ここを編集して問題・ヒント・答えを入れてね！
+// =============================================
+
+const bluePuzzles = [
+  {
+    hints: [
+      "ヒント1：まずはどの単語からでもいいので3つの単語を矢印の向きに声に出して読んでみましょう。",
+      "ヒント2：1周だけではなく何周も繰り返し読んでみましょう。",
+      "ヒント3：「せいかいわ」というつながりに気付いたでしょうか。このあとに続く言葉が答えです。",
+    ],
+    answer: "答え：しれいとう"
+  },
+  {
+    hints: [
+      "ヒント1：大きい五十音表がこの問題を解くキーです。矢印と五十音表の関係を考えてみましょう。",
+      "ヒント2：黄色い矢印に着目すると、「ろ」から「ん」に矢印が伸びていますね。このことから法則を考えてみましょう。",
+      "ヒント3：緑の矢印と青の矢印でそれぞれ言葉が出てきます。それをつなげたものが答えです。",
+    ],
+    answer: "答え：スーツケース"
+  },
+  {
+    hints: [
+      "ヒント1：ピンクの四角にはどちらも「②」と書かれています。同じ数字に同じ文字が入るのだとすれば、ここには同じ文字が繰り返しで入ることになりますね。",
+      "ヒント2：この四角にはそれぞれ色の名前が入りそうです。①から④に当てはまる文字を推測しましょう。",
+      "ヒント3：「おもいだ」という不自然な言葉になります。ここで、問題文の「ＡをＥに変え」るという指示に従いましょう。",
+    ],
+    answer: "答え：おもいで"
+  },
+  {
+    hints: [
+      "ヒント1：たくさんのひらがなの周りにある漢字の共通点を考えてみましょう。",
+      "ヒント2：周りの漢字は「曜日」ですね。「太陽」を意味する漢字から、曜日を順番に線で結んでいきましょう。",
+      "ヒント3：「日」から「月」に線を引くと、「し」「ん」の順にひらがなを通ります。同じように、「土」まで線を引いて行きましょう。",
+    ],
+    answer: "答え：しんこんりょこう"
+  },
+  {
+    hints: [
+      "ヒント1：「ひらがなにして」「同じ文字を消」すという指示に従うと、何のひらがなが残るでしょうか。",
+      "ヒント2：「ふ」「り」「み」「な」「も」「つ」「き」「か」「た」「る」「す」の１１文字が残りますが、並べ替えても動物の名前にはなりません。ところで、左下の四角をどこかで見た覚えはありませんか？",
+      "ヒント3：披露宴の席次表の中で「いつ見ても素敵な二人」という言葉を囲んでいる四角です。この１２文字を使って、さらに同じ文字を消していきましょう。３文字だけ残ります。",
+    ],
+    answer: "答え：いるか"
+  },
+];
+
+const redPuzzles = [
+  {				//Q1
+    hints: [
+      "ヒント1：左が赤色、右が青色で7つに分かれている、皆さんにも馴染みのあるものといえば？",
+      "ヒント2：この図はカレンダーを表しています。ⒶⒷⒸⒹで「ナス」になるように、入る文字を考えましょう。",
+      "ヒント3：一番左には日曜日を意味する「SUN」が入ります。他の部分も同様に文字を当てはめていきましょう。",
+    ],
+    answer: "答え：おもいで"
+  },
+  {				//Q2
+    hints: [
+      "ヒント1：「仏」ではなく、「ほ と け」と考えて表を見てみましょう。",
+      "ヒント2：「ほ」と「け」の間に「りく」がありますね。「エトセトラ」「暇とメトロ」についても同じように考えて文字を拾いましょう。",
+    ],
+    answer: "答え：ふうりんかざん"
+  },
+  {				//Q3
+    hints: [
+      "ヒント1：同じ記号には同じ文字が入ります。",
+      "ヒント2：探偵が集めるのは「証拠」ですね。ひらがなにして文字を埋めると、●が「し」で…と考えられます。他の言葉についても同様に考えましょう。",
+      "ヒント3：上から順に、「しょうこ」「しんりん」「こううん」「りょうしん」という言葉が入ります。8つの記号に文字を当てはめましょう。",
+    ],
+
+    answer: "答え：しんこんりょこう"
+  },
+  {				//Q4
+    hints: [
+      "ヒント1：さて、これは何問目でしょうか？",
+      "ヒント2：問題番号が方角マークになっていますね。ということは上下左右の矢印は方角を表しているようです。",
+      "ヒント3：下向きの矢印は「MINAMI」です。他の方角もローマ字で書き、当てはまる文字を読みましょう。",
+
+    ],
+    answer: "答え：まんが"
+  },
+  {				//Q5
+    hints: [
+      "ヒント1：「ろく」ろくびは六、というように、対応する絵とサイコロを線で結んでいきましょう。",
+      { subHints: [
+        { subLabel: "結婚式にふさわしくない言葉が答えになった", text: "ヒント2：線が引かれていない文字を読み、「ふしあわせ」となったと思います。ところで、一番右の四角をどこかで見た覚えはありませんか？" },
+        { subLabel: "上のヒントを見ても分からない",             text: "ヒント3：披露宴の席次表の中で「参列者」という言葉を囲んでいる四角です。「さん」れつしゃなので、この四角と三のサイコロを結べばよさそうです。" },
+      ]},
+    ],
+    answerWarning: "答えは「ふしあわせ」ではありません。この答えになった人は「ヒント2」を確認してください。",
+    answer: "答え：となりあわせ"
+  },
+];
+
+const finalPuzzles = [
+  {
+    label: "何をすればよいか分からない",
+    hints: [
+      "ヒント1：青と赤の紙の謎を解き、計10個の答えが出ましたね。全ての答えを並べてみて、何か気付くことはありませんか？",
+      "ヒント2：青と赤の謎の答えのうち、「おもいで」と「しんこんりょこう」は重複しています。つまり解答欄に埋める答えは8個でよいですね。さて、解答欄はどこにあるでしょう？",
+      "ヒント3：青色のマス、赤色のマス、そして青と赤を混ぜた紫色のマスが書かれた紙を、あなたは一度目にしているはずです。",
+      "ヒント4：披露宴で実施した謎解きの解答用紙を確認してください。それぞれの文字数と色に気を付けて全ての答えを埋め、解答②→を読みましょう。※解答用紙を紛失してしまった場合は新郎新婦にご連絡ください！",
+    ],
+    answer: "答え：いつもありがとう"
+  },
+];
+
+// =============================================
+// 以下は編集不要です
+// =============================================
+
+function buildPuzzles(puzzles, containerId, prefix) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  puzzles.forEach((puzzle, pi) => {
+    const card = document.createElement('div');
+    card.className = 'puzzle-card';
+    const hintLabels = (hi) => (puzzle.hintLabels && puzzle.hintLabels[hi]) ? puzzle.hintLabels[hi] : `ヒント${hi + 1}を見る`;
+    card.innerHTML = `
+      <div class="puzzle-header" onclick="toggleCard(this)">
+        <div class="puzzle-title">${puzzle.label || `Q${pi + 1}のヒント`}</div>
+        <div class="toggle-icon">&#x25BC;</div>
+      </div>
+      <div class="hint-area">
+        ${puzzle.hints.map((hint, hi) => {
+          const label = hintLabels(hi);
+          if (typeof hint === 'object' && hint.subHints) {
+            // 複数のネストボタンを持つヒント
+            return `
+              <button class="hint-btn" data-label="${label}" onclick="showHint(this, '${prefix}-sub-${pi}-${hi}')">${label}</button>
+              <div class="hint-content" id="${prefix}-sub-${pi}-${hi}">
+                ${hint.subHints.map((sub, si) => `
+                  <button class="hint-btn hint-btn-nested" data-label="${sub.subLabel}" onclick="showHint(this, '${prefix}-hint-${pi}-${hi}-${si}')">${sub.subLabel}</button>
+                  <div class="hint-content" id="${prefix}-hint-${pi}-${hi}-${si}">${sub.text}</div>
+                `).join('')}
+              </div>
+            `;
+          } else if (typeof hint === 'object' && hint.subLabel) {
+            // 1つのネストボタンを持つヒント
+            return `
+              <button class="hint-btn" data-label="${label}" onclick="showHint(this, '${prefix}-sub-${pi}-${hi}')">${label}</button>
+              <div class="hint-content" id="${prefix}-sub-${pi}-${hi}">
+                <button class="hint-btn hint-btn-nested" data-label="${hint.subLabel}" onclick="showHint(this, '${prefix}-hint-${pi}-${hi}')">${hint.subLabel}</button>
+                <div class="hint-content" id="${prefix}-hint-${pi}-${hi}">${hint.text}</div>
+              </div>
+            `;
+          } else {
+            return `
+              <button class="hint-btn" data-label="${label}" onclick="showHint(this, '${prefix}-hint-${pi}-${hi}')">${label}</button>
+              <div class="hint-content" id="${prefix}-hint-${pi}-${hi}">${hint}</div>
+            `;
+          }
+        }).join('')}
+        <button class="hint-btn answer-btn" data-label="答えを見る" onclick="showHint(this, '${prefix}-ans-${pi}')">答えを見る</button>
+        <div class="hint-content answer-content" id="${prefix}-ans-${pi}">
+          ${puzzle.answerWarning ? `
+            <div class="answer-warning">${puzzle.answerWarning}</div>
+            <button class="hint-btn answer-btn" data-label="本当の答えを見る" onclick="showHint(this, '${prefix}-realans-${pi}')">本当の答えを見る</button>
+            <div class="hint-content answer-content" id="${prefix}-realans-${pi}">${puzzle.answer}</div>
+          ` : puzzle.answer}
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+buildPuzzles(bluePuzzles,  'blue-puzzles',  'b');
+buildPuzzles(redPuzzles,   'red-puzzles',   'r');
+buildPuzzles(finalPuzzles, 'final-puzzles', 'f');
+
+function showPage(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function toggleCard(header) {
+  header.parentElement.classList.toggle('open');
+}
+
+function showHint(btn, id) {
+  const content = document.getElementById(id);
+  if (content.classList.contains('visible')) {
+    content.classList.remove('visible');
+    btn.textContent = btn.dataset.label;
+  } else {
+    content.classList.add('visible');
+    btn.textContent = '閉じる ▲';
+  }
+}
+</script>
+
+</body>
+</html>
